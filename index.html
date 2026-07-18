@@ -2,59 +2,80 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRRM Inventory Builder</title>
 
 <style>
+
 body{
-    font-family:Arial;
-    background:#f4f6f8;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#eef2f7;
     margin:30px;
 }
 
-button{
-    cursor:pointer;
-    padding:6px 12px;
-    margin:3px;
+h1{
+    margin-bottom:20px;
+}
+
+#controls{
+    margin-bottom:25px;
 }
 
 input{
-    padding:6px;
-    margin:3px;
+    padding:8px;
+    width:250px;
+}
+
+button{
+    padding:6px 10px;
+    cursor:pointer;
+    margin-left:4px;
+}
+
+.tree{
+    background:white;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);
 }
 
 .node{
-    margin-left:25px;
+    margin-left:20px;
     border-left:2px solid #ddd;
-    padding-left:15px;
+    padding-left:12px;
     margin-top:8px;
 }
 
 .header{
     display:flex;
     align-items:center;
-    gap:8px;
+    flex-wrap:wrap;
+    gap:5px;
 }
 
 .title{
     font-weight:bold;
-}
-
-.toggle{
-    width:22px;
+    min-width:150px;
 }
 
 .children{
-    margin-top:6px;
+    margin-top:8px;
 }
 
 .item{
-    margin-left:18px;
-    padding:5px;
-    background:white;
-    border-radius:5px;
-    margin-top:5px;
+
     display:flex;
-    gap:10px;
+    align-items:center;
+    gap:8px;
+
+    margin-left:25px;
+    margin-top:5px;
+
+    padding:6px 8px;
+
+    background:#f7f7f7;
+    border-radius:6px;
+
 }
 
 .serial{
@@ -62,125 +83,223 @@ input{
     font-size:13px;
 }
 
-.controls{
-    margin-bottom:25px;
+.toggle{
+
+    width:28px;
+
 }
 
 </style>
+
 </head>
+
 <body>
 
 <h1>BRRM Inventory Builder</h1>
 
-<div class="controls">
-<input id="rootName" placeholder="Main Category">
-<button onclick="createRoot()">Add Main Category</button>
+<div id="controls">
+
+<input
+id="mainCategory"
+placeholder="New Main Category">
+
+<button onclick="addMainCategory()">
+Add Main Category
+</button>
+
 </div>
 
-<div id="inventory"></div>
+<div
+id="inventory"
+class="tree">
+</div>
 
 <script>
 
 const inventory=document.getElementById("inventory");
 
-function createRoot(){
+function addMainCategory(){
 
-let name=document.getElementById("rootName").value;
+    let name=document.getElementById("mainCategory").value.trim();
 
-if(name=="") return;
+    if(name==="") return;
 
-inventory.appendChild(createNode(name));
+    inventory.appendChild(createCategory(name));
 
-document.getElementById("rootName").value="";
-}
-
-function createNode(name){
-
-let wrapper=document.createElement("div");
-wrapper.className="node";
-
-let header=document.createElement("div");
-header.className="header";
-
-let toggle=document.createElement("button");
-toggle.className="toggle";
-toggle.innerHTML="-";
-
-let title=document.createElement("span");
-title.className="title";
-title.innerHTML=name;
-
-header.appendChild(toggle);
-header.appendChild(title);
-
-let children=document.createElement("div");
-children.className="children";
-
-toggle.onclick=function(){
-
-if(children.style.display=="none"){
-children.style.display="block";
-toggle.innerHTML="-";
-}else{
-children.style.display="none";
-toggle.innerHTML="+";
-}
+    document.getElementById("mainCategory").value="";
 
 }
 
-let addSub=document.createElement("button");
-addSub.innerHTML="Add Sub Menu";
+function createCategory(name){
 
-addSub.onclick=function(){
+    const wrapper=document.createElement("div");
+    wrapper.className="node";
 
-let n=prompt("Sub Menu Name");
+    const header=document.createElement("div");
+    header.className="header";
 
-if(!n) return;
+    const toggle=document.createElement("button");
+    toggle.className="toggle";
+    toggle.textContent="-";
 
-children.appendChild(createNode(n));
+    const title=document.createElement("span");
+    title.className="title";
+    title.textContent=name;
+
+    const addSub=document.createElement("button");
+    addSub.textContent="➕ Sub";
+
+    const addItem=document.createElement("button");
+    addItem.textContent="📦 Item";
+
+    const rename=document.createElement("button");
+    rename.textContent="✏ Rename";
+
+    const deleteBtn=document.createElement("button");
+    deleteBtn.textContent="🗑 Delete";
+
+    const children=document.createElement("div");
+    children.className="children";
+
+    toggle.onclick=function(){
+
+        if(children.style.display==="none"){
+
+            children.style.display="block";
+            toggle.textContent="-";
+
+        }
+
+        else{
+
+            children.style.display="none";
+            toggle.textContent="+";
+
+        }
+
+    };
+
+    addSub.onclick=function(){
+
+        let sub=prompt("Subcategory Name");
+
+        if(!sub) return;
+
+        children.appendChild(createCategory(sub));
+
+    };
+
+    addItem.onclick=function(){
+
+        addInventoryItem(children);
+
+    };
+
+    rename.onclick=function(){
+
+        let newName=prompt("Rename Category",title.textContent);
+
+        if(!newName) return;
+
+        title.textContent=newName;
+
+    };
+
+    deleteBtn.onclick=function(){
+
+        if(confirm("Delete this category and EVERYTHING inside it?")){
+
+            wrapper.remove();
+
+        }
+
+    };
+
+    header.appendChild(toggle);
+    header.appendChild(title);
+    header.appendChild(addSub);
+    header.appendChild(addItem);
+    header.appendChild(rename);
+    header.appendChild(deleteBtn);
+
+    wrapper.appendChild(header);
+    wrapper.appendChild(children);
+
+    return wrapper;
 
 }
 
-header.appendChild(addSub);
+function addInventoryItem(parent){
 
-let addItem=document.createElement("button");
-addItem.innerHTML="Add Item";
+    let itemName=prompt("Item Name");
 
-addItem.onclick=function(){
+    if(!itemName) return;
 
-let item=prompt("Item Name");
+    let serial=prompt("Serial Number (optional)");
 
-if(!item) return;
+    const row=document.createElement("div");
+    row.className="item";
 
-let serial=prompt("Serial Number (optional)");
+    const item=document.createElement("span");
+    item.textContent=itemName;
 
-let div=document.createElement("div");
-div.className="item";
+    const serialText=document.createElement("span");
+    serialText.className="serial";
 
-let text=document.createElement("span");
-text.innerHTML=item;
+    if(serial){
 
-div.appendChild(text);
+        serialText.textContent="SN: "+serial;
 
-if(serial!=""){
+    }
 
-let s=document.createElement("span");
-s.className="serial";
-s.innerHTML="SN: "+serial;
-div.appendChild(s);
+    const edit=document.createElement("button");
+    edit.textContent="✏";
 
-}
+    const deleteBtn=document.createElement("button");
+    deleteBtn.textContent="🗑";
 
-children.appendChild(div);
+    edit.onclick=function(){
 
-}
+        let newName=prompt("Item Name",item.textContent);
 
-header.appendChild(addItem);
+        if(newName){
 
-wrapper.appendChild(header);
-wrapper.appendChild(children);
+            item.textContent=newName;
 
-return wrapper;
+        }
+
+        let newSerial=prompt("Serial Number",serialText.textContent.replace("SN: ",""));
+
+        if(newSerial){
+
+            serialText.textContent="SN: "+newSerial;
+
+        }
+
+    };
+
+    deleteBtn.onclick=function(){
+
+        if(confirm("Delete this item?")){
+
+            row.remove();
+
+        }
+
+    };
+
+    row.appendChild(item);
+
+    if(serial){
+
+        row.appendChild(serialText);
+
+    }
+
+    row.appendChild(edit);
+    row.appendChild(deleteBtn);
+
+    parent.appendChild(row);
 
 }
 
