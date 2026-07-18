@@ -2,98 +2,77 @@
 <html lang="en">
 
 <head>
+
 <meta charset="UTF-8">
 <title>BRRM Inventory Builder</title>
 
 <style>
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background:#f2f4f7;
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f1f3f5;
     margin:30px;
 }
 
-h1 {
+h1{
     margin-bottom:20px;
 }
 
-.controls {
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    margin-bottom:20px;
-}
-
-input {
-    padding:8px;
-    margin-right:5px;
-}
-
-button {
-    padding:7px 12px;
-    margin:3px;
-    cursor:pointer;
-    border-radius:5px;
-    border:1px solid #aaa;
-}
-
-button:hover {
-    background:#ddd;
-}
-
-.container {
+.panel{
     background:white;
     padding:20px;
     border-radius:10px;
+    margin-bottom:20px;
 }
 
-.node {
+input{
+    padding:8px;
+    margin:3px;
+}
+
+button{
+    padding:6px 10px;
+    margin:3px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+.node{
     margin-left:20px;
     border-left:2px solid #ddd;
     padding-left:15px;
     margin-top:10px;
 }
 
-.header {
+.header{
     display:flex;
     align-items:center;
     flex-wrap:wrap;
-    gap:5px;
 }
 
-.title {
+.title{
     font-weight:bold;
-    min-width:150px;
+    margin-right:10px;
 }
 
-.children {
+.children{
     margin-top:8px;
 }
 
-.item {
-
-    background:#f7f7f7;
+.item{
+    background:#fafafa;
     padding:8px;
     margin:5px 0 5px 25px;
     border-radius:6px;
-
-    display:flex;
-    align-items:center;
-    gap:10px;
-
 }
 
-.serial {
+.serial{
     color:#666;
-    font-size:13px;
+    margin-left:10px;
 }
 
-.toggle {
-    width:30px;
-}
-
-.delete {
-    background:#ffdddd;
+.delete{
+    background:#ffd6d6;
 }
 
 </style>
@@ -107,74 +86,49 @@ button:hover {
 <h1>BRRM Equipment Inventory Builder</h1>
 
 
-<div class="controls">
+<div class="panel">
 
-<input 
-id="mainInput"
-placeholder="Add Main Category">
+<input id="categoryName" placeholder="New Main Category">
 
-<button onclick="addMain()">
-Add Category
+<button onclick="addCategory()">
++ Category
 </button>
 
-<button onclick="clearAll()" class="delete">
+
+<button onclick="clearInventory()" class="delete">
 Clear All
 </button>
 
 </div>
 
 
-<div id="inventory" class="container"></div>
+<div id="inventory" class="panel"></div>
 
 
 
 <script>
 
 
-const inventory = document.getElementById("inventory");
+const inventory=document.getElementById("inventory");
 
-let saved = localStorage.getItem("BRRM_inventory");
+
+
+let saved=localStorage.getItem("BRRM_inventory");
 
 
 if(saved){
-
-    inventory.innerHTML = saved;
-
-    activateButtons();
-
+    inventory.innerHTML=saved;
 }
+
 
 
 
 function save(){
 
-    localStorage.setItem(
-        "BRRM_inventory",
-        inventory.innerHTML
-    );
-
-}
-
-
-
-
-function addMain(){
-
-    let name=document.getElementById("mainInput").value.trim();
-
-    if(!name) return;
-
-
-    let category=createCategory(name);
-
-
-    inventory.appendChild(category);
-
-
-    document.getElementById("mainInput").value="";
-
-
-    save();
+localStorage.setItem(
+"BRRM_inventory",
+inventory.innerHTML
+);
 
 }
 
@@ -182,200 +136,25 @@ function addMain(){
 
 
 
-function createCategory(name){
 
+function addCategory(){
 
-    let wrapper=document.createElement("div");
 
-    wrapper.className="node";
+let name=document.getElementById("categoryName").value;
 
 
+if(!name)return;
 
-    let header=document.createElement("div");
 
-    header.className="header";
+inventory.appendChild(
+createFolder(name)
+);
 
 
+document.getElementById("categoryName").value="";
 
-    let toggle=document.createElement("button");
 
-    toggle.innerHTML="▼";
-
-
-
-    let title=document.createElement("span");
-
-    title.className="title";
-
-    title.innerHTML=name;
-
-
-
-    let addSub=document.createElement("button");
-
-    addSub.innerHTML="➕ Sub";
-
-
-
-    let addItem=document.createElement("button");
-
-    addItem.innerHTML="📦 Item";
-
-
-
-    let edit=document.createElement("button");
-
-    edit.innerHTML="✏️ Edit";
-
-
-
-    let remove=document.createElement("button");
-
-    remove.innerHTML="🗑 Delete";
-
-    remove.className="delete";
-
-
-
-    let children=document.createElement("div");
-
-    children.className="children";
-
-
-
-
-    toggle.onclick=function(){
-
-        if(children.style.display==="none"){
-
-            children.style.display="block";
-
-            toggle.innerHTML="▼";
-
-        }
-
-        else{
-
-            children.style.display="none";
-
-            toggle.innerHTML="▶";
-
-        }
-
-        save();
-
-    };
-
-
-
-
-    addSub.onclick=function(){
-
-        let sub=prompt("Subcategory Name");
-
-
-        if(sub){
-
-            children.appendChild(
-                createCategory(sub)
-            );
-
-            save();
-
-        }
-
-    };
-
-
-
-
-    addItem.onclick=function(){
-
-        let itemName=prompt("Item Name");
-
-
-        if(!itemName) return;
-
-
-        let serial=prompt(
-            "Serial Number (optional)"
-        );
-
-
-        createItem(
-            children,
-            itemName,
-            serial
-        );
-
-
-        save();
-
-
-    };
-
-
-
-
-    edit.onclick=function(){
-
-        let newName=prompt(
-            "Rename Category",
-            title.innerHTML
-        );
-
-
-        if(newName){
-
-            title.innerHTML=newName;
-
-            save();
-
-        }
-
-    };
-
-
-
-
-    remove.onclick=function(){
-
-        if(confirm(
-            "Delete this category and everything inside it?"
-        )){
-
-            wrapper.remove();
-
-            save();
-
-        }
-
-    };
-
-
-
-    header.appendChild(toggle);
-
-    header.appendChild(title);
-
-    header.appendChild(addSub);
-
-    header.appendChild(addItem);
-
-    header.appendChild(edit);
-
-    header.appendChild(remove);
-
-
-
-    wrapper.appendChild(header);
-
-    wrapper.appendChild(children);
-
-
-
-    return wrapper;
-
+save();
 
 }
 
@@ -385,133 +164,180 @@ function createCategory(name){
 
 
 
-function createItem(parent,name,serial){
+function createFolder(name){
 
 
+let box=document.createElement("div");
 
-    let item=document.createElement("div");
+box.className="node";
 
-    item.className="item";
 
 
+let header=document.createElement("div");
 
-    let text=document.createElement("span");
+header.className="header";
 
-    text.innerHTML=name;
 
 
+let toggle=document.createElement("button");
 
-    let serialText=document.createElement("span");
+toggle.innerHTML="▼";
 
-    serialText.className="serial";
 
 
-    if(serial){
+let title=document.createElement("span");
 
-        serialText.innerHTML=
-        "SN: "+serial;
+title.className="title";
 
-    }
+title.innerHTML=name;
 
 
 
-    let edit=document.createElement("button");
+let children=document.createElement("div");
 
-    edit.innerHTML="✏️";
+children.className="children";
 
 
 
-    let remove=document.createElement("button");
 
-    remove.innerHTML="🗑";
 
-    remove.className="delete";
+toggle.onclick=function(){
 
+children.hidden=!children.hidden;
 
+toggle.innerHTML=
+children.hidden?"▶":"▼";
 
+};
 
 
-    edit.onclick=function(){
 
 
-        let newName=prompt(
-            "Item Name",
-            text.innerHTML
-        );
 
+let addFolder=document.createElement("button");
 
-        if(newName){
+addFolder.innerHTML="+ Sub Menu";
 
-            text.innerHTML=newName;
 
-        }
+addFolder.onclick=function(){
 
+let n=prompt("Sub Menu Name");
 
-        let newSerial=prompt(
-            "Serial Number",
-            serialText.innerHTML.replace(
-                "SN: ",
-                ""
-            )
-        );
 
+if(n){
 
-        if(newSerial){
+children.appendChild(
+createFolder(n)
+);
 
-            serialText.innerHTML=
-            "SN: "+newSerial;
+save();
 
-        }
+}
 
+};
 
-        save();
 
 
-    };
 
 
 
+let addItem=document.createElement("button");
 
+addItem.innerHTML="+ Item";
 
-    remove.onclick=function(){
 
+addItem.onclick=function(){
 
-        if(confirm(
-            "Delete this item?"
-        )){
+let n=prompt("Item Name");
 
 
-            item.remove();
+if(n){
 
-            save();
+children.appendChild(
+createItem(n)
+);
 
+save();
 
-        }
+}
 
+};
 
-    };
 
 
 
 
-    item.appendChild(text);
 
+let edit=document.createElement("button");
 
-    if(serial){
+edit.innerHTML="Edit";
 
-        item.appendChild(serialText);
 
-    }
+edit.onclick=function(){
 
+let n=prompt(
+"Rename",
+title.innerHTML
+);
 
-    item.appendChild(edit);
 
-    item.appendChild(remove);
+if(n){
 
+title.innerHTML=n;
 
+save();
 
-    parent.appendChild(item);
+}
 
+};
+
+
+
+
+
+
+let del=document.createElement("button");
+
+del.innerHTML="Delete";
+
+del.className="delete";
+
+
+del.onclick=function(){
+
+if(confirm(
+"Delete this folder and everything inside?"
+)){
+
+box.remove();
+
+save();
+
+}
+
+};
+
+
+
+
+
+header.append(
+toggle,
+title,
+addFolder,
+addItem,
+edit,
+del
+);
+
+
+box.append(
+header,
+children
+);
+
+
+return box;
 
 
 }
@@ -523,17 +349,182 @@ function createItem(parent,name,serial){
 
 
 
-function clearAll(){
 
-    if(confirm(
-        "Delete the entire inventory?"
-    )){
+function createItem(name){
 
-        inventory.innerHTML="";
 
-        save();
 
-    }
+let box=document.createElement("div");
+
+box.className="item";
+
+
+
+let header=document.createElement("div");
+
+
+
+let toggle=document.createElement("button");
+
+toggle.innerHTML="▶";
+
+
+
+let title=document.createElement("span");
+
+title.className="title";
+
+title.innerHTML=name;
+
+
+
+
+
+let serial=document.createElement("input");
+
+serial.placeholder="Serial #";
+
+
+
+
+
+let children=document.createElement("div");
+
+children.className="children";
+
+children.hidden=true;
+
+
+
+
+
+toggle.onclick=function(){
+
+children.hidden=!children.hidden;
+
+toggle.innerHTML=
+children.hidden?"▶":"▼";
+
+};
+
+
+
+
+
+
+let add=document.createElement("button");
+
+add.innerHTML="+ Drop Down";
+
+
+add.onclick=function(){
+
+let n=prompt(
+"Item Drop Down Name"
+);
+
+
+if(n){
+
+children.appendChild(
+createItem(n)
+);
+
+save();
+
+}
+
+};
+
+
+
+
+
+
+
+let edit=document.createElement("button");
+
+edit.innerHTML="Edit";
+
+
+edit.onclick=function(){
+
+let n=prompt(
+"Rename Item",
+title.innerHTML
+);
+
+
+if(n){
+
+title.innerHTML=n;
+
+save();
+
+}
+
+};
+
+
+
+
+
+
+let del=document.createElement("button");
+
+del.innerHTML="Delete";
+
+del.className="delete";
+
+
+del.onclick=function(){
+
+if(confirm(
+"Delete this item?"
+)){
+
+box.remove();
+
+save();
+
+}
+
+};
+
+
+
+
+
+
+serial.onchange=function(){
+
+save();
+
+};
+
+
+
+
+header.append(
+toggle,
+title,
+serial,
+add,
+edit,
+del
+);
+
+
+
+box.append(
+header,
+children
+);
+
+
+
+return box;
+
 
 }
 
@@ -543,10 +534,20 @@ function clearAll(){
 
 
 
+function clearInventory(){
 
-function activateButtons(){
 
-    // keeps saved HTML stable after refresh
+if(confirm(
+"Delete entire inventory?"
+)){
+
+
+inventory.innerHTML="";
+
+save();
+
+
+}
 
 }
 
@@ -556,4 +557,5 @@ function activateButtons(){
 
 
 </body>
+
 </html>
