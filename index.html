@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BRRM Inventory Builder</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f4f6f8;
+    margin:30px;
+}
+
+button{
+    cursor:pointer;
+    padding:6px 12px;
+    margin:3px;
+}
+
+input{
+    padding:6px;
+    margin:3px;
+}
+
+.node{
+    margin-left:25px;
+    border-left:2px solid #ddd;
+    padding-left:15px;
+    margin-top:8px;
+}
+
+.header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.title{
+    font-weight:bold;
+}
+
+.toggle{
+    width:22px;
+}
+
+.children{
+    margin-top:6px;
+}
+
+.item{
+    margin-left:18px;
+    padding:5px;
+    background:white;
+    border-radius:5px;
+    margin-top:5px;
+    display:flex;
+    gap:10px;
+}
+
+.serial{
+    color:#777;
+    font-size:13px;
+}
+
+.controls{
+    margin-bottom:25px;
+}
+
+</style>
+</head>
+<body>
+
+<h1>BRRM Inventory Builder</h1>
+
+<div class="controls">
+<input id="rootName" placeholder="Main Category">
+<button onclick="createRoot()">Add Main Category</button>
+</div>
+
+<div id="inventory"></div>
+
+<script>
+
+const inventory=document.getElementById("inventory");
+
+function createRoot(){
+
+let name=document.getElementById("rootName").value;
+
+if(name=="") return;
+
+inventory.appendChild(createNode(name));
+
+document.getElementById("rootName").value="";
+}
+
+function createNode(name){
+
+let wrapper=document.createElement("div");
+wrapper.className="node";
+
+let header=document.createElement("div");
+header.className="header";
+
+let toggle=document.createElement("button");
+toggle.className="toggle";
+toggle.innerHTML="-";
+
+let title=document.createElement("span");
+title.className="title";
+title.innerHTML=name;
+
+header.appendChild(toggle);
+header.appendChild(title);
+
+let children=document.createElement("div");
+children.className="children";
+
+toggle.onclick=function(){
+
+if(children.style.display=="none"){
+children.style.display="block";
+toggle.innerHTML="-";
+}else{
+children.style.display="none";
+toggle.innerHTML="+";
+}
+
+}
+
+let addSub=document.createElement("button");
+addSub.innerHTML="Add Sub Menu";
+
+addSub.onclick=function(){
+
+let n=prompt("Sub Menu Name");
+
+if(!n) return;
+
+children.appendChild(createNode(n));
+
+}
+
+header.appendChild(addSub);
+
+let addItem=document.createElement("button");
+addItem.innerHTML="Add Item";
+
+addItem.onclick=function(){
+
+let item=prompt("Item Name");
+
+if(!item) return;
+
+let serial=prompt("Serial Number (optional)");
+
+let div=document.createElement("div");
+div.className="item";
+
+let text=document.createElement("span");
+text.innerHTML=item;
+
+div.appendChild(text);
+
+if(serial!=""){
+
+let s=document.createElement("span");
+s.className="serial";
+s.innerHTML="SN: "+serial;
+div.appendChild(s);
+
+}
+
+children.appendChild(div);
+
+}
+
+header.appendChild(addItem);
+
+wrapper.appendChild(header);
+wrapper.appendChild(children);
+
+return wrapper;
+
+}
+
+</script>
+
+</body>
+</html>
